@@ -38,6 +38,7 @@ type Props = {
   quoteDate: Date;
   companyLogo: string;
   projectLogo: string;
+  kind?: "cotizacion" | "proforma";
 };
 
 function dash(value?: string) {
@@ -57,7 +58,9 @@ export function CotizacionPdf({
   quoteDate,
   companyLogo,
   projectLogo,
+  kind = "cotizacion",
 }: Props) {
+  const isProforma = kind === "proforma";
   const totals = computeQuote(items, downPayment, terms);
   const lotLabel = items.map((item) => lotCode(item.manzana, item.numero)).join(", ");
   const manzanas = [...new Set(items.map((item) => item.manzana))].join(", ");
@@ -68,7 +71,8 @@ export function CotizacionPdf({
         <View style={styles.header}>
           {companyLogo ? <Image src={companyLogo} style={styles.logo} /> : <View style={styles.logo} />}
           <View>
-            <Text style={styles.title}>COTIZACIÓN</Text>
+            <Text style={styles.title}>{isProforma ? "PROFORMA" : "COTIZACIÓN"}</Text>
+            {isProforma ? <Text style={styles.ruc}>Financiamiento de 18 a 30 meses</Text> : null}
             <Text style={styles.subtitle}>{project.name.toUpperCase()}</Text>
             {company.ruc ? <Text style={styles.ruc}>RUC {company.ruc}</Text> : null}
             {company.phone ? <Text style={styles.ruc}>Tel. {company.phone}</Text> : null}
@@ -167,7 +171,7 @@ export function CotizacionPdf({
         <Text>• Inicial del cliente: {money(downPayment)}.</Text>
         <Text>• Saldo a financiar: {money(totals.balance)}.</Text>
         <Text style={styles.note}>
-          NOTA: Esta cotización es referencial y está sujeta a disponibilidad de los lotes, validación comercial y condiciones vigentes de {company.name} al momento de la separación.
+          NOTA: Esta {isProforma ? "proforma" : "cotización"} es referencial{isProforma ? ", con plazos de 18 a 30 meses," : ""} y está sujeta a disponibilidad de los lotes, validación comercial y condiciones vigentes de {company.name} al momento de la separación.
         </Text>
         <Text style={styles.footer}>
           {company.name.toUpperCase()}

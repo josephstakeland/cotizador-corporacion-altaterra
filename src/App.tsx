@@ -20,7 +20,8 @@ export default function App() {
             <Routes>
               <Route path="/login" element={<Login />} />
               <Route element={<Layout />}>
-                <Route path="/" element={<Cotizador />} />
+                <Route path="/" element={<Cotizador key="cotizacion" />} />
+                <Route path="/proforma" element={<Cotizador key="proforma" mode="proforma" />} />
                 <Route element={<RequireAuth admin />}>
                   <Route path="/admin/mapa" element={<AdminMapa />} />
                   <Route path="/admin/precios" element={<AdminPrecios />} />

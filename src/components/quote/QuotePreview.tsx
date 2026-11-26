@@ -13,6 +13,7 @@ type Props = {
   downPayment: number;
   terms: number[];
   quoteDate: Date;
+  kind?: "cotizacion" | "proforma";
 };
 
 function dash(value?: string) {
@@ -30,7 +31,9 @@ export function QuotePreview({
   downPayment,
   terms,
   quoteDate,
+  kind = "cotizacion",
 }: Props) {
+  const isProforma = kind === "proforma";
   const totals = computeQuote(items, downPayment, terms);
   const lotLabel = items.map((item) => lotCode(item.manzana, item.numero)).join(", ");
   const manzanas = [...new Set(items.map((item) => item.manzana))].join(", ");
@@ -44,7 +47,8 @@ export function QuotePreview({
       <header className="mb-4 flex items-center justify-between gap-3">
         <img src={company.logoUrl} alt="" className="h-14 w-14 object-contain sm:h-16 sm:w-16" />
         <div className="text-center">
-          <h2 className="text-xl font-extrabold tracking-wide text-[#0f2744] sm:text-2xl">COTIZACIÓN</h2>
+          <h2 className="text-xl font-extrabold tracking-wide text-[#0f2744] sm:text-2xl">{isProforma ? "PROFORMA" : "COTIZACIÓN"}</h2>
+          {isProforma ? <p className="text-[11px] font-semibold text-[#0f2744]">Financiamiento de 18 a 30 meses</p> : null}
           <p className="text-sm font-bold text-[#1f6b3a]">{project.name.toUpperCase()}</p>
           {company.ruc ? <p className="mt-0.5 text-xs text-[#122033]">RUC {company.ruc}</p> : null}
           {company.phone ? <p className="mt-0.5 text-xs text-[#122033]">Tel. {company.phone}</p> : null}
@@ -61,7 +65,7 @@ export function QuotePreview({
         <p>Teléfono de la empresa: <span className="font-medium">{dash(company.phone)}</span></p>
       </div>
       <p className="mb-4 text-center text-sm font-bold text-[#1f6b3a]">
-        {items.length ? `MZ ${manzanas} · LOTES ${lotLabel}` : "Selecciona lotes para cotizar"}
+        {items.length ? `MZ ${manzanas} · LOTES ${lotLabel}` : isProforma ? "Selecciona lotes para la proforma" : "Selecciona lotes para cotizar"}
       </p>
 
       <h3 className="mb-2 text-sm font-bold text-[#0f2744]">Detalle de los lotes</h3>
@@ -152,7 +156,7 @@ export function QuotePreview({
         <li>• Saldo a financiar: {money(totals.balance)}.</li>
       </ul>
       <p className="mt-3 text-[10px] text-slate-500">
-        NOTA: Esta cotización es referencial y está sujeta a disponibilidad de los lotes, validación comercial y condiciones vigentes de {company.name} al momento de la separación.
+        NOTA: Esta {isProforma ? "proforma" : "cotización"} es referencial{isProforma ? ", con plazos de 18 a 30 meses," : ""} y está sujeta a disponibilidad de los lotes, validación comercial y condiciones vigentes de {company.name} al momento de la separación.
       </p>
       <p className="mt-6 text-center text-[10px] tracking-wide text-slate-500">
         {company.name.toUpperCase()}

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Box, Building2, FileSpreadsheet, LogOut, Map, Table2, Users } from "lucide-react";
+import { Box, Building2, FileSpreadsheet, FileText, LogOut, Map, Table2, Users } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useTheme, type ThemeMode } from "../lib/theme";
 
@@ -37,8 +37,11 @@ export function Layout() {
           </div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <NavLink to="/" className="app-btn app-btn-primary">
+          <NavLink to="/" end className="app-btn app-btn-primary">
             <FileSpreadsheet size={16} /> Cotizador
+          </NavLink>
+          <NavLink to="/proforma" className="app-btn app-btn-primary">
+            <FileText size={16} /> Proforma
           </NavLink>
           <NavLink to="/?plano=1" className="app-btn app-btn-primary">
             <Map size={16} /> Ver plano de lotización
@@ -79,8 +82,9 @@ export function Layout() {
       <main className="px-3 py-4 sm:px-5">
         <Outlet />
       </main>
-      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-[var(--bg)] px-2 pt-2 md:hidden" style={{ paddingBottom: "max(0.5rem, var(--safe-bottom))" }}>
-        <NavLink to="/" className="flex flex-col items-center gap-1 py-1 text-[11px]"><FileSpreadsheet size={18} /> Cotizar</NavLink>
+      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-white/10 bg-[var(--bg)] px-2 pt-2 md:hidden" style={{ paddingBottom: "max(0.5rem, var(--safe-bottom))" }}>
+        <NavLink to="/" end className="flex flex-col items-center gap-1 py-1 text-[11px]"><FileSpreadsheet size={18} /> Cotizar</NavLink>
+        <NavLink to="/proforma" className="flex flex-col items-center gap-1 py-1 text-[11px]"><FileText size={18} /> Proforma</NavLink>
         <NavLink to="/?plano=1" className="flex flex-col items-center gap-1 py-1 text-[11px]"><Map size={18} /> Plano</NavLink>
         <a href="/lotizador/" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 py-1 text-[11px]"><Box size={18} /> 3D</a>
         {user?.role === "admin" ? (

@@ -27,7 +27,11 @@ function parseInputDate(value: string) {
   return new Date(year, (month || 1) - 1, day || 1);
 }
 
-export function Cotizador() {
+const QUOTE_TERMS = [24, 36];
+const PROFORMA_TERMS = [18, 24, 30];
+
+export function Cotizador({ mode = "cotizacion" }: { mode?: "cotizacion" | "proforma" }) {
+  const isProforma = mode === "proforma";
   const { user } = useAuth();
   const { company, projects, currentProject, setCurrentProjectId, lots, refresh } = useStore();
   const [params, setParams] = useSearchParams();
@@ -42,7 +46,7 @@ export function Cotizador() {
   const [quoteDate, setQuoteDate] = useState(todayInputValue);
   const dateRef = useRef<HTMLInputElement>(null);
   const [downPayment, setDownPayment] = useState(0);
-  const [terms, setTerms] = useState<number[]>([24, 36]);
+  const [terms, setTerms] = useState<number[]>(isProforma ? PROFORMA_TERMS : QUOTE_TERMS);
   const [manzana, setManzana] = useState("A");
   const [busy, setBusy] = useState(false);
   const [downloadingPlan, setDownloadingPlan] = useState(false);
@@ -78,7 +82,7 @@ export function Cotizador() {
       setMessage("Selecciona lotes disponibles y escribe el nombre del cliente.");
       return;
     }
-    const filename = `Cotizacion_${currentProject.slug}_${clientName.replace(/\s+/g, "_")}.pdf`;
+    const filename = `${isProforma ? "Proforma" : "Cotizacion"}_${currentProject.slug}_${clientName.replace(/\s+/g, "_")}.pdf`;
     const popup = preparePopupDownload();
     setBusy(true);
     setMessage("");
@@ -117,6 +121,7 @@ export function Cotizador() {
           quoteDate={parseInputDate(quoteDate)}
           companyLogo={companyLogo}
           projectLogo={projectLogo}
+          kind={mode}
         />,
       ).toBlob();
       saveBlobFile(blob, filename, popup);
@@ -125,7 +130,7 @@ export function Cotizador() {
       } catch {
         // El archivo ya se descargó.
       }
-      setMessage("Cotización generada.");
+      setMessage(isProforma ? "Proforma generada." : "Cotización generada.");
     } catch (error) {
       popup?.close();
       setMessage(error instanceof Error ? error.message : "No se pudo generar el PDF");
@@ -354,8 +359,9 @@ export function Cotizador() {
           <section className="app-card">
             <div className="mb-3 flex items-center gap-2">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-500/20 text-xs font-bold text-sky-300">4</span>
-              <h2 className="font-semibold">Plazos de financiamiento</h2>
+              <h2 className="font-semibold">{isProforma ? "Plazos de 18 a 30 meses" : "Plazos de financiamiento"}</h2>
             </div>
+            {isProforma ? <p className="mb-3 text-xs text-[var(--muted)]">La proforma usa el mismo formato de la cotización, con cuotas entre 18 y 30 meses.</p> : null}
             <div className="space-y-2">
               {terms.map((term, index) => (
                 <div key={index} className="space-y-1">
@@ -363,7 +369,10 @@ export function Cotizador() {
                     <NumericInput
                       className="app-input mt-0 min-w-0 flex-1"
                       value={term}
-                      onValueChange={(next) => setTerms((current) => current.map((value, i) => (i === index ? next : value)))}
+                      onValueChange={(next) => {
+                        const months = isProforma ? Math.min(30, Math.max(18, next || 18)) : next;
+                        setTerms((current) => current.map((value, i) => (i === index ? months : value)));
+                      }}
                     />
                     <button
                       type="button"
@@ -379,13 +388,13 @@ export function Cotizador() {
                 </div>
               ))}
             </div>
-            <button className="mt-3 text-sm text-sky-300" onClick={() => setTerms((current) => [...current, 48])}>+ Agregar plazo</button>
+            <button className="mt-3 text-sm text-sky-300" onClick={() => setTerms((current) => [...current, isProforma ? 30 : 48])}>+ Agregar plazo</button>
           </section>
         </div>
 
         <section className="app-card overflow-x-auto">
           <div className="no-print mb-3 flex flex-wrap justify-end gap-2">
-            <button className="app-btn app-btn-primary" onClick={() => { setSelectedIds([]); setPrices({}); setDiscounts({}); setDownPayment(0); setClientName(""); setClientPhone(""); setClientDni(""); setAdvisorName(user?.fullName || ""); setQuoteDate(todayInputValue()); }}>
+            <button className="app-btn app-btn-primary" onClick={() => { setSelectedIds([]); setPrices({}); setDiscounts({}); setDownPayment(0); setTerms(isProforma ? PROFORMA_TERMS : QUOTE_TERMS); setClientName(""); setClientPhone(""); setClientDni(""); setAdvisorName(user?.fullName || ""); setQuoteDate(todayInputValue()); }}>
               <RotateCcw size={14} /> Limpiar todo
             </button>
             <button className="app-btn app-btn-primary" onClick={() => window.print()}>
@@ -411,6 +420,7 @@ export function Cotizador() {
             downPayment={downPayment}
             terms={terms}
             quoteDate={parseInputDate(quoteDate)}
+            kind={mode}
           />
         </section>
       </div>
