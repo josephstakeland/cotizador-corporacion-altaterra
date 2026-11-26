@@ -112,6 +112,7 @@ export function AdminPrecios() {
                       onChange={(event) => patch(lot.id, "status", event.target.value)}
                     >
                       <option value="disponible">Disponible</option>
+                      <option value="separado">Separado</option>
                       <option value="vendido">Vendido</option>
                     </select>
                   </td>

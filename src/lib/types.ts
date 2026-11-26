@@ -1,5 +1,5 @@
 export type Role = "admin" | "asesor";
-export type LotStatus = "disponible" | "vendido";
+export type LotStatus = "disponible" | "separado" | "vendido";
 
 export type Point = { x: number; y: number };
 

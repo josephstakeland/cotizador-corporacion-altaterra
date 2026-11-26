@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Circle, Group, Image as KonvaImage, Layer, Line, Rect, Stage, Text } from "react-konva";
 import type { KonvaEventObject } from "konva/lib/Node";
 import { lotCode, money } from "../../lib/money";
-import { lotFill, lotStroke } from "../../lib/plan-style";
+import { lotFill, lotStatusLabel, lotStroke } from "../../lib/plan-style";
 import type { Lot, Point } from "../../lib/types";
 import { useHtmlImage } from "../../lib/useHtmlImage";
 
@@ -266,7 +266,7 @@ export function PlanMap({
   }
 
   function chooseLot(lot: Lot, additive = false) {
-    if (lot.status === "vendido" && mode === "view") return;
+    if (lot.status !== "disponible" && mode === "view") return;
     onSelect(lot, additive);
   }
 
@@ -691,8 +691,8 @@ export function PlanMap({
           >
             <div className="mb-2 flex items-center justify-between gap-2">
               <p className="text-base font-bold text-amber-300">{lotCode(hover.lot.manzana, hover.lot.numero)}</p>
-              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${hover.lot.status === "disponible" ? "bg-emerald-500/20 text-emerald-300" : "bg-red-500/20 text-red-300"}`}>
-                {hover.lot.status === "disponible" ? "Disponible" : "Vendido"}
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${hover.lot.status === "vendido" ? "bg-red-500/20 text-red-300" : hover.lot.status === "separado" ? "bg-amber-500/20 text-amber-200" : "bg-emerald-500/20 text-emerald-300"}`}>
+                {lotStatusLabel(hover.lot.status)}
               </span>
             </div>
             <p className="text-xs text-white/70">Manzana {hover.lot.manzana} · Lote {hover.lot.numero}</p>

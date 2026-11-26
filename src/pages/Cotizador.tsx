@@ -68,7 +68,7 @@ export function Cotizador() {
   const visibleLots = lots.filter((lot) => lot.manzana === manzana).sort((a, b) => a.numero - b.numero);
 
   function toggleLot(lot: Lot) {
-    if (lot.status === "vendido") return;
+    if (lot.status !== "disponible") return;
     setSelectedIds((current) => (current.includes(lot.id) ? current.filter((id) => id !== lot.id) : [...current, lot.id]));
   }
 
@@ -244,23 +244,27 @@ export function Cotizador() {
               {visibleLots.map((lot) => {
                 const selected = selectedIds.includes(lot.id);
                 const sold = lot.status === "vendido";
+                const reserved = lot.status === "separado";
                 const quotePrice = prices[lot.id] ?? lot.price;
                 return (
                   <button
                     key={lot.id}
-                    disabled={sold}
+                    disabled={sold || reserved}
                     onClick={() => toggleLot(lot)}
                     className={`rounded-xl border p-2 text-left ${
                       sold
                         ? "border-red-500/40 bg-red-950/40 text-red-200"
-                        : selected
-                          ? "border-amber-300/70 bg-amber-300/10"
-                          : "border-white/10 bg-white/5"
+                        : reserved
+                          ? "border-amber-500/40 bg-amber-950/30 text-amber-100"
+                          : selected
+                            ? "border-amber-300/70 bg-amber-300/10"
+                            : "border-white/10 bg-white/5"
                     }`}
                   >
                     <p className={`text-sm font-bold ${sold ? "text-red-300" : "text-amber-300"}`}>{lotCode(lot.manzana, lot.numero)}</p>
                     <p className="text-[11px] text-[var(--muted)]">{lot.areaM2.toFixed(2)} m²</p>
                     <p className="text-[11px]">{money(quotePrice)}</p>
+                    {sold || reserved ? <p className="text-[10px] uppercase">{sold ? "Vendido" : "Separado"}</p> : null}
                   </button>
                 );
               })}

@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Building2, FileSpreadsheet, LogOut, Map, Table2, Users } from "lucide-react";
+import { Box, Building2, FileSpreadsheet, LogOut, Map, Table2, Users } from "lucide-react";
 import { useAuth } from "../lib/auth";
 import { useTheme, type ThemeMode } from "../lib/theme";
 
@@ -43,6 +43,9 @@ export function Layout() {
           <NavLink to="/?plano=1" className="app-btn app-btn-primary">
             <Map size={16} /> Ver plano de lotización
           </NavLink>
+          <a href="/lotizador/" target="_blank" rel="noopener noreferrer" className="app-btn app-btn-primary">
+            <Box size={16} /> Lotizador 3D
+          </a>
           {user?.role === "admin" ? (
             <NavLink to="/admin/mapa" className={`ml-auto app-btn ${isAdminPage ? "bg-white text-brand-navy" : "app-btn-primary"}`}>
               Admin
@@ -76,9 +79,10 @@ export function Layout() {
       <main className="px-3 py-4 sm:px-5">
         <Outlet />
       </main>
-      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-white/10 bg-[var(--bg)] px-2 pt-2 md:hidden" style={{ paddingBottom: "max(0.5rem, var(--safe-bottom))" }}>
+      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-white/10 bg-[var(--bg)] px-2 pt-2 md:hidden" style={{ paddingBottom: "max(0.5rem, var(--safe-bottom))" }}>
         <NavLink to="/" className="flex flex-col items-center gap-1 py-1 text-[11px]"><FileSpreadsheet size={18} /> Cotizar</NavLink>
         <NavLink to="/?plano=1" className="flex flex-col items-center gap-1 py-1 text-[11px]"><Map size={18} /> Plano</NavLink>
+        <a href="/lotizador/" target="_blank" rel="noopener noreferrer" className="flex flex-col items-center gap-1 py-1 text-[11px]"><Box size={18} /> 3D</a>
         {user?.role === "admin" ? (
           <NavLink to="/admin/mapa" className="flex flex-col items-center gap-1 py-1 text-[11px]"><Building2 size={18} /> Admin</NavLink>
         ) : (

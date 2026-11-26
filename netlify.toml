@@ -2,6 +2,33 @@
   command = "npm run build"
   publish = "dist"
 
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# La URL tiene que quedar con barra final para que app.js y assets/ resuelvan en /lotizador/.
+[[redirects]]
+  from = "/lotizador"
+  to = "/lotizador/"
+  status = 301
+
+# La función lots.mjs publica /api/lots. force evita que la regla SPA la capture.
+[[redirects]]
+  from = "/api/lots"
+  to = "/.netlify/functions/lots"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/lots/"
+  to = "/.netlify/functions/lots"
+  status = 200
+  force = true
+
+# Los archivos de /lotizador/* existen en dist y se sirven antes de esta regla (no tiene force).
 [[redirects]]
   from = "/*"
   to = "/index.html"

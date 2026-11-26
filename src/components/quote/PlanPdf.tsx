@@ -40,7 +40,7 @@ export function PlanPdf({ projectName, imageSrc, imageWidth, imageHeight }: Prop
       <Page size={[PAGE.width, PAGE.height]} style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.title}>Plano de lotización · {projectName}</Text>
-          <Text style={styles.legend}>Verde: disponible · Rojo: vendido · Oro: seleccionado</Text>
+          <Text style={styles.legend}>Verde: disponible · Ámbar: separado · Rojo: vendido · Oro: seleccionado</Text>
         </View>
         <Image src={imageSrc} style={{ width, height }} />
       </Page>

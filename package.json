@@ -4,11 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/write-lotizador-config.mjs",
+    "prebuild": "node scripts/write-lotizador-config.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "@react-pdf/renderer": "^4.3.0",
     "@supabase/supabase-js": "2.49.8",
     "konva": "^9.3.20",

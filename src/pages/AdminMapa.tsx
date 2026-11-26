@@ -100,7 +100,7 @@ export function AdminMapa() {
       <p className="mb-4 text-sm text-[var(--muted)]">
         {reshaping
           ? "Arrastra los puntos dorados para ajustar el lote. Clic en un lado para agregar un punto. Doble clic en un punto para quitarlo."
-          : "Plano horizontal. Verde = disponible, rojo = vendido. Usa Editar figura para mover los puntos de un lote irregular."}
+          : "Plano horizontal. Verde = disponible, ámbar = separado, rojo = vendido. Usa Editar figura para mover los puntos de un lote irregular."}
       </p>
       <div className="mb-4 flex flex-wrap gap-2">
         {(
@@ -180,7 +180,7 @@ export function AdminMapa() {
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/55 p-4">
           <div className="w-full max-w-md rounded-2xl bg-[#f7f4ee] p-5 text-[#122033] shadow-2xl">
             <h2 className="text-lg font-semibold text-[#0f2744]">Asignar lote</h2>
-            <p className="mb-4 text-sm text-slate-600">Selecciona manzana, lote y si está disponible o vendido.</p>
+            <p className="mb-4 text-sm text-slate-600">Selecciona manzana, lote y su estado.</p>
             <label className="mb-3 block text-sm font-medium text-[#0f2744]">
               Manzana
               <select
@@ -220,6 +220,7 @@ export function AdminMapa() {
                 onChange={(event) => setStatus(event.target.value as LotStatus)}
               >
                 <option value="disponible">Disponible (verde)</option>
+                <option value="separado">Separado (ámbar)</option>
                 <option value="vendido">Vendido (rojo)</option>
               </select>
             </label>

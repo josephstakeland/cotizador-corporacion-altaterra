@@ -19,3 +19,6 @@ dist-ssr
 # Local previews
 documentos/_preview
 tmp-import
+
+# Generado en predev/prebuild con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY
+public/lotizador/config.js

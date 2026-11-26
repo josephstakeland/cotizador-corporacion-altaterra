@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#071233">
+<title>Lotizador 3D · Bosques del Sol II</title>
+<meta name="description" content="Recorre en 3D Bosques del Sol II (California - Virú): elige tu lote, mira su precio y disponibilidad. Corporación Altaterra.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: comercial y aspiracional, como el flyer del proyecto: azul noche y dorado.
+IDEA: la maqueta de ventas de la caseta, ya construida, que se gira con el dedo.
+PICTURE: la maqueta 3D a pantalla completa; paneles de vidrio azul flotan encima.
+COLOUR and TYPE: navy #071233 / #0d2a6b, dorado #f5b301, estados verde/ámbar/rojo; Montserrat 600-900.
+LAYOUT: barra superior con logos; filtros a la izquierda, ficha del lote a la derecha; en móvil, hoja inferior.
+*/
+:root{--navy:#071233;--navy2:#0d2a6b;--glass:rgba(7,18,51,.86);--gold:#f5b301;--gold2:#ffd55a;--ink:#fff;--mut:#b8c4e6;
+--ok:#22c55e;--sep:#f59e0b;--sold:#ef4444;--line:rgba(255,213,90,.28)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--navy);color:var(--ink);font:15px/1.45 Montserrat,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+#scene{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;height:64px;display:flex;align-items:center;gap:14px;padding:0 16px;
+ background:linear-gradient(180deg,#071233 0%,rgba(7,18,51,.92) 70%,rgba(7,18,51,0) 100%);z-index:5}
+header img{height:48px;width:auto;border-radius:6px}
+header .div{width:1px;height:36px;background:var(--line)}
+header h1{font-size:15px;font-weight:800;margin:0 0 0 6px;letter-spacing:.02em;color:var(--gold2);white-space:nowrap}
+.chips{margin-left:auto;display:flex;gap:8px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:700;font-size:13px;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.d-ok{background:var(--ok)}.d-sep{background:var(--sep)}.d-sold{background:var(--sold)}
+.panel{position:fixed;z-index:4;background:var(--glass);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#side{top:76px;left:14px;width:282px;padding:16px;max-height:calc(100% - 140px);overflow:auto}
+#side h2,#card h2{margin:0 0 10px;font-size:13px;font-weight:800;color:var(--gold2);letter-spacing:.04em}
+.field{display:flex;gap:8px;margin-bottom:14px}.field>.btn{flex:none}
+.field select{padding:0 8px}
+select,input[type=text],input[type=email],input[type=password],input[type=number]{height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);padding:0 12px;font-size:16px;width:100%}
+select option{color:#071233}
+.btn{height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:800;cursor:pointer;background:rgba(255,255,255,.1)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+.btn.gold{background:linear-gradient(180deg,#ffd55a,#f5b301 60%,#d99400);color:#0b1a44}
+.btn.wa{background:#22c55e;color:#04260f;display:flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;width:100%}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-bottom:14px}
+.seg button{height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:transparent;font-weight:700;font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.seg button.on{background:var(--gold);color:#0b1a44;border-color:var(--gold)}
+.range{margin-bottom:14px}
+.range label{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}
+.range b{color:#fff;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.views{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.views .btn{font-size:13px;height:40px;padding:0 8px}
+.note{font-size:12px;color:var(--mut);margin:12px 0 0}
+#card{top:76px;right:14px;width:330px;padding:18px;display:none}
+#card.show{display:block}
+#card .top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+#card .ttl{font-size:26px;font-weight:900;line-height:1.05;margin:0}
+#card .sub{color:var(--mut);font-size:13px;margin:4px 0 12px}
+.x{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.1);cursor:pointer;font-size:20px;flex:none}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px;text-transform:uppercase}
+.b-disponible{background:rgba(34,197,94,.18);color:#4ade80}.b-separado{background:rgba(245,158,11,.2);color:#fbbf24}.b-vendido{background:rgba(239,68,68,.2);color:#f87171}
+.price{font-size:34px;font-weight:900;color:var(--gold2);margin:12px 0 2px;white-space:nowrap}
+dl{display:grid;grid-template-columns:1fr auto;gap:6px 12px;margin:12px 0 14px;font-size:14px}
+dt{color:var(--mut)}dd{margin:0;font-weight:700;text-align:right;white-space:nowrap}
+.fine{font-size:11.5px;color:var(--mut);margin:8px 0 0}
+#admin-box{border-top:1px dashed var(--line);margin-top:14px;padding-top:12px;display:none}
+#admin-box.show{display:block}
+#admin-box .seg{grid-template-columns:repeat(3,minmax(0,1fr))}
+#tip{position:fixed;z-index:6;pointer-events:none;padding:6px 10px;border-radius:10px;background:#fff;color:#071233;font-weight:800;font-size:13px;display:none;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#tip span{font-weight:600;color:#475569}
+footer{position:fixed;left:14px;bottom:12px;z-index:4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+footer .hint{font-size:12px;color:#e2e8f0;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+footer .btn{height:36px;font-size:12px;padding:0 12px;background:var(--glass);border:1px solid var(--line)}
+#demo{position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:6;background:#fef3c7;color:#713f12;font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px;display:none;max-width:92vw;text-align:center}
+.modal{position:fixed;inset:0;z-index:10;background:rgba(3,8,25,.6);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.show{display:flex}
+.modal .panel{position:relative;width:min(420px,100%);padding:22px}
+.modal h3{margin:0 0 6px;font-size:20px;font-weight:900}
+.modal p{margin:0 0 14px;color:var(--mut);font-size:14px}
+.err{color:#fca5a5;font-size:13px;min-height:18px;margin:8px 0}
+#list .panel{width:min(760px,100%);max-height:86vh;display:flex;flex-direction:column}
+#list .tbl{overflow:auto;margin-top:12px;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.08);text-align:left}
+th{color:var(--gold2);font-size:12px;position:sticky;top:0;background:#0a1a45}
+td.n{text-align:right;white-space:nowrap}
+td select{height:36px;font-size:14px}
+#loader{position:fixed;inset:0;z-index:20;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .5s}
+#loader img{width:210px}
+#loader .bar{width:180px;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
+#loader .bar i{display:block;height:100%;width:40%;background:var(--gold);animation:ld 1.1s infinite ease-in-out}
+@keyframes ld{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+#toggleSide{display:none}
+#panoBar{display:none;top:76px;left:50%;transform:translateX(-50%);width:max-content;padding:8px;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
+#panoBar .pt{font-weight:800;color:var(--gold2);font-size:13px;padding:0 6px;white-space:nowrap}
+#panoBar .btn{height:38px;font-size:13px;padding:0 12px}
+#panoBar #panoViews{display:flex;gap:6px;flex-wrap:wrap}
+#panoBar .btn.on{background:#fff;color:#0b1a44}
+#panoMsg{font-size:12px;color:var(--mut)}
+body.pano #panoBar{display:flex;top:auto;bottom:14px}
+body.pano footer{bottom:76px}
+body.pano #side{top:136px}
+body.pano #vCasas,body.pano #vColor,body.pano #vFondo,body.pano #vPlanta,body.pano #vAerea,body.pano #vPana,body.pano #vCalle,body.pano .views+.note{opacity:.35;pointer-events:none}
+body.pano #tourBtn{display:none}
+body.pano #demo{top:auto;bottom:60px}
+@media (max-width:760px){
+ #panoBar{width:calc(100vw - 16px)} body.pano #panoBar{bottom:8px} body.pano footer{bottom:120px} #panoBar .pt{display:none} body.pano #demo{display:none!important}
+ header{height:56px;padding:0 10px;gap:8px}header img{height:36px}header h1,.chips .lbl{display:none}
+ .chips{gap:5px}.chip{padding:5px 8px;font-size:12px}
+ #side{top:auto;bottom:0;left:0;right:0;width:auto;border-radius:18px 18px 0 0;max-height:62vh;display:none;z-index:7}
+ #side.open{display:block}
+ #toggleSide{display:inline-flex;align-items:center}
+ #card{top:auto;bottom:0;left:0;right:0;width:auto;border-radius:18px 18px 0 0;max-height:72vh;overflow:auto;z-index:8}
+ footer .hint{display:none}
+ #demo{top:60px;font-size:11px}
+}
+@media (prefers-reduced-motion:reduce){#loader .bar i{animation:none}}
+</style>
+</head>
+<body>
+<div id="loader"><img src="assets/logo-bosques.png" alt="Bosques del Sol II"><div class="bar"><i></i></div></div>
+<canvas id="scene" aria-label="Maqueta 3D de Bosques del Sol II"></canvas>
+
+<header>
+  <img src="assets/logo-altaterra-h.png" alt="Corporación Altaterra">
+  <span class="div"></span>
+  <img src="assets/logo-bosques.png" alt="Bosques del Sol II">
+  <h1>Lotizador 3D</h1>
+  <div class="chips" aria-live="polite">
+    <span class="chip"><span class="dot d-ok"></span><b id="c-ok">0</b><span class="lbl">disponibles</span></span>
+    <span class="chip"><span class="dot d-sep"></span><b id="c-sep">0</b><span class="lbl">separados</span></span>
+    <span class="chip"><span class="dot d-sold"></span><b id="c-sold">0</b><span class="lbl">vendidos</span></span>
+  </div>
+</header>
+<div id="demo"></div>
+<div id="panoBar" class="panel">
+  <span class="pt">Foto 360° real</span>
+  <div id="panoViews"></div>
+  <button class="btn" id="pCasas">Ver casas 3D</button>
+  <button class="btn gold" id="pSalir">Ver maqueta 3D</button>
+  <span id="panoMsg"></span>
+</div>
+
+<aside id="side" class="panel">
+  <h2>Busca tu lote</h2>
+  <div class="field">
+    <select id="selMz" aria-label="Manzana"></select>
+    <select id="selLt" aria-label="Lote"></select>
+    <button class="btn gold" id="go" aria-label="Ver lote">Ver</button>
+  </div>
+  <h2>Mostrar</h2>
+  <div class="seg" id="filters">
+    <button data-f="todos" class="on">Todos</button>
+    <button data-f="disponible"><span class="dot d-ok"></span>Disponibles</button>
+    <button data-f="separado"><span class="dot d-sep"></span>Separados</button>
+    <button data-f="vendido"><span class="dot d-sold"></span>Vendidos</button>
+  </div>
+  <div class="range">
+    <label for="maxP">Precio hasta <b id="maxPv"></b></label>
+    <input type="range" id="maxP" step="500">
+  </div>
+  <h2>Vista</h2>
+  <div class="views">
+    <button class="btn" id="vAerea">Vista aérea</button>
+    <button class="btn" id="vPlanta">Vista de planta</button>
+    <button class="btn" id="vPana">Desde la Panamericana</button>
+    <button class="btn" id="vCalle">Llegar al ingreso</button>
+    <button class="btn" id="vColor">Resaltar disponibles</button>
+    <button class="btn" id="vCasas">Ver solo lotes</button>
+    <button class="btn" id="vFondo" hidden>Cielo simulado</button>
+  </div>
+  <p class="note">Las casas son referenciales: muestran cómo lucirá el proyecto construido. Techo rojo = vendido, ámbar = separado. Cada lote se entrega con título independizado.</p>
+</aside>
+
+<section id="card" class="panel" aria-live="polite">
+  <div class="top">
+    <div>
+      <p class="ttl" id="kTtl">Mz A · Lote 1</p>
+      <p class="sub">Bosques del Sol II · California - Virú</p>
+    </div>
+    <button class="x" id="kClose" aria-label="Cerrar">×</button>
+  </div>
+  <span class="badge" id="kBadge"></span>
+  <div class="price" id="kPrice"></div>
+  <dl>
+    <dt>Área</dt><dd id="kArea"></dd>
+    <dt>Inicial desde</dt><dd id="kIni"></dd>
+    <dt>Financiamiento</dt><dd id="kMeses"></dd>
+    <dt>Cuota referencial</dt><dd id="kCuota"></dd>
+  </dl>
+  <a class="btn wa" id="kWa" href="#" target="_blank" rel="noopener">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.4-.3Z"/></svg>
+    Quiero este lote
+  </a>
+  <p class="fine" id="kFine"></p>
+  <div id="admin-box">
+    <h2>Administrar lote</h2>
+    <div class="seg" id="aSeg">
+      <button data-s="disponible">Disponible</button>
+      <button data-s="separado">Separado</button>
+      <button data-s="vendido">Vendido</button>
+    </div>
+    <div class="field">
+      <input type="number" id="aPrice" inputmode="decimal" aria-label="Precio en soles" placeholder="Precio S/">
+      <button class="btn gold" id="aSave">Guardar</button>
+    </div>
+    <div class="err" id="aMsg"></div>
+  </div>
+</section>
+
+<footer>
+  <button class="btn" id="toggleSide">Buscar y filtrar</button>
+  <button class="btn" id="tourBtn" hidden>Vista 360° real</button>
+  <button class="btn" id="adminBtn">Acceso admin</button>
+  <button class="btn" id="listBtn" hidden>Lista de lotes</button>
+  <button class="btn" id="logoutBtn" hidden>Salir de admin</button>
+  <span class="hint">Arrastra para girar · Rueda o pellizco para acercar · Toca un lote para ver su precio</span>
+</footer>
+
+<div id="tip"></div>
+
+<div class="modal" id="login" role="dialog" aria-modal="true" aria-labelledby="lgT">
+  <form class="panel" id="lgForm">
+    <h3 id="lgT">Acceso administrador</h3>
+    <p id="lgHint">Ingresa la contraseña para marcar lotes como disponibles, separados o vendidos.</p>
+    <input type="email" id="lgEmail" autocomplete="username" aria-label="Correo" placeholder="Correo del administrador" hidden style="margin-bottom:8px">
+    <input type="password" id="lgPass" autocomplete="current-password" aria-label="Contraseña" placeholder="Contraseña">
+    <div class="err" id="lgErr"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn" id="lgCancel">Cancelar</button>
+      <button type="submit" class="btn gold">Entrar</button>
+    </div>
+  </form>
+</div>
+
+<div class="modal" id="list" role="dialog" aria-modal="true" aria-labelledby="lsT">
+  <div class="panel">
+    <div style="display:flex;gap:10px;align-items:center">
+      <h3 id="lsT" style="margin:0">Lista de lotes</h3>
+      <input type="text" id="lsQ" placeholder="Buscar: B, B-12…" aria-label="Buscar lote" style="margin-left:auto;max-width:200px">
+      <button class="x" id="lsClose" aria-label="Cerrar">×</button>
+    </div>
+    <div class="tbl"><table><thead><tr><th>Lote</th><th>Área</th><th>Precio</th><th>Estado</th></tr></thead><tbody id="lsBody"></tbody></table></div>
+    <div class="err" id="lsMsg"></div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
