@@ -436,6 +436,15 @@ addPoly([[1224, 222], [1418, 250], [1418, 332], [1224, 332]], 0.32, mat('#ffffff
 addPoly([[1420, 250], [1436, 253], [1436, 332], [1420, 332]], 0.33, mat('#d98a8f'));
 addPoly([[1438, 253], [1908, 320], [1908, 332], [1438, 332]], 0.33, mat('#ffffff', { map: T.grass }));
 const white = mat('#f4f1ea', { map: T.plaster }), blueRoof = mat('#2f5fa8'), greyRoof = mat('#7b8794');
+function placeSign(text, x, y, z, w, h, bg, fg, tilt) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 160; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, 512, 160);
+  g.fillStyle = fg; g.font = '800 78px Montserrat, Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, 256, 84);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }));
+  mesh.rotation.x = tilt; mesh.position.set(x, y, z); mesh.renderOrder = 3; scene.add(mesh); return mesh;
+}
 // Colegio (en los 2 lotes grandes detrás de la Mz I)
 {
   const wallC = mat('#f3ead8', { map: T.plaster }), trimC = mat('#b4232c'), roofC = mat('#d9d4ca', { map: T.concrete }), win = mat('#1e3a5f', { roughness: 0.15, metalness: 0.4 });
@@ -459,6 +468,8 @@ const white = mat('#f4f1ea', { map: T.plaster }), blueRoof = mat('#2f5fa8'), gre
   addBox(mat('#d91023'), -9, 8.8, -56, 2, 1.3, 0.05, 0, false);
   pab(-38, -73, 13, 6, 2);                            // segundo lote: pabellón inicial
   addBox(mat('#6fae47'), -38, 0.36, -64.5, 13, 0.06, 4, 0, false);          // patio inicial
+  placeSign('COLEGIO', 2, 7.45, -66.5, 18, 3.4, '#b4232c', '#ffffff', -Math.PI / 2);
+  placeSign('COLEGIO', 2, 5.2, -62.6, 10, 1.8, '#b4232c', '#ffffff', 0);
 }
 // Mercado (lote de techo azul)
 {
@@ -478,6 +489,7 @@ const white = mat('#f4f1ea', { map: T.plaster }), blueRoof = mat('#2f5fa8'), gre
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
   const s = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 1.5), new THREE.MeshBasicMaterial({ map: t })); s.position.set(cx, 6.9, cz + d / 2 + 0.72); scene.add(s);
   addBox(mat('#ffffff', { map: T.asphalt }), cx, 0.36, cz + d / 2 + 4.5, w, 0.05, 6, 0, false);     // estacionamiento
+  placeSign('MERCADO', cx, 6.85, cz, 16, 3.2, '#0d2a6b', '#ffd55a', -Math.PI / 2);
 }
 
 // Alameda central: parques con palmeras, faroles y pérgolas
@@ -734,6 +746,12 @@ const PORT = [-194, -13.3];        // pórtico sobre ese camino, antes de entrar
   scene.add(g);
 }
 keepFrom(_iPort);
+// La vía sigue a través del pórtico hasta empalmar con el asfalto del proyecto.
+{
+  const along = 20, len = 76;
+  const cx = PORT[0] + Math.cos(ING_ROT) * along, cz = PORT[1] - Math.sin(ING_ROT) * along;
+  PANO_KEEP.add(addBox(asph, cx, 0.14, cz, len, 0.16, 10.2, ING_ROT, false));
+}
 // Solo en la vista 360°: vías reales (según la foto del dron) y Nueva Panamericana (aproximada)
 const _iNP = scene.children.length;
 addBox(roadMat, (ING[0][0] + ING[1][0]) / 2, 0.11, (ING[0][1] + ING[1][1]) / 2, Math.hypot(ING[1][0] - ING[0][0], ING[1][1] - ING[0][1]), 0.12, 9, ING_ROT, false);
@@ -768,7 +786,8 @@ const V = Math.PI / 2;
   .forEach(([t, x]) => groundLabel(t, x, 725, V));
 groundLabel('CALLE GORRIONES', 1308, 441, V); groundLabel('PASAJE 1', 1210.5, 725, V, 1.8);
 groundLabel('PANAMERICANA NORTE', 0, 0, V, 5, 'rgba(253,230,138,.95)', PX + 4.5, -60); groundLabel('PANAMERICANA NORTE', 0, 0, V, 5, 'rgba(253,230,138,.95)', PX - 4.5, 120);
-groundLabel('MERCADO', 1321, 326, 0, 2.2, '#0d2a6b'); groundLabel('COLEGIO', 1000, 291, 0, 2.2, '#b4232c');
+groundLabel('MERCADO', 0, 0, 0, 4.2, '#0d2a6b', mx(1321), mz(290) + 12);
+groundLabel('COLEGIO', 0, 0, 0, 4.2, '#b4232c', 2, -58.5);
 
 const letters = {};
 lots.forEach((l) => { (letters[l.mz] ||= []).push(l); });
