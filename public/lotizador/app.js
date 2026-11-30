@@ -359,6 +359,13 @@ const brick = mat('#ffffff', { map: T.brick, roughness: 0.95 });
 const asph = mat('#ffffff', { map: T.asphalt, roughness: 0.95 });
 // ingreso: dos carriles con berma central desde la Panamericana hasta el pórtico
 addBox(asph, (EX0 + EX1 + 2) / 2, 0.1, EZ, EX1 + 2 - EX0, 0.12, 15, 0, false);
+// Solo el hueco entre el fin de la vía y el límite del proyecto: no tapa lotes ni se sale del plano.
+{
+  const endPdf = 200 + 2 / S, northPdf = 468 - 7.5 / S;
+  const edgeX = (z) => 200 + (488 - z) / 78 * 115;
+  const seam = asph.clone(); seam.side = THREE.DoubleSide;
+  PANO_KEEP.add(addPoly([[endPdf, northPdf], [edgeX(northPdf), northPdf], [edgeX(468), 468], [endPdf, 468]], 0.13, seam));
+}
 addBox(mat("#cfc9bd"), (EX0 + 6 + EX1 - 7) / 2, 0.25, EZ, EX1 - 13 - EX0, 0.3, 2.6, 0, false);
 { const bed = []; for (let x = EX0 + 8; x < EX1 - 8; x += 2.2) bed.push([x, EZ + (Math.random() - 0.5) * 1.2]);
   instanced(new THREE.IcosahedronGeometry(1, 1), mat('#b02a6b'), bed, (o, [x, z]) => { o.position.set(x, 0.6, z); o.scale.set(0.5, 0.32, 0.5); }, false); }
@@ -490,6 +497,69 @@ function placeSign(text, x, y, z, w, h, bg, fg, tilt) {
   const s = new THREE.Mesh(new THREE.PlaneGeometry(11.6, 1.5), new THREE.MeshBasicMaterial({ map: t })); s.position.set(cx, 6.9, cz + d / 2 + 0.72); scene.add(s);
   addBox(mat('#ffffff', { map: T.asphalt }), cx, 0.36, cz + d / 2 + 4.5, w, 0.05, 6, 0, false);     // estacionamiento
   placeSign('MERCADO', cx, 6.85, cz, 16, 3.2, '#0d2a6b', '#ffd55a', -Math.PI / 2);
+}
+
+const placeHits = [];
+const crowd = [];
+function addPlaceHit(id, x, y, z, sx, sy, sz) {
+  const mesh = new THREE.Mesh(box, new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  mesh.position.set(x, y, z); mesh.scale.set(sx, sy, sz); mesh.userData.place = id;
+  scene.add(mesh); placeHits.push(mesh);
+}
+function makePerson(shirt, scale) {
+  const g = new THREE.Group();
+  const cloth = mat(shirt, { roughness: 0.8 }), pants = mat('#1e293b', { roughness: 0.9 }), skin = mat('#f0c7a4', { roughness: 0.7 });
+  const body = new THREE.Mesh(box, cloth); body.scale.set(0.46 * scale, 0.62 * scale, 0.26 * scale); body.position.y = 0.95 * scale;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.16 * scale, 8, 8), skin); head.position.y = 1.4 * scale;
+  const leg = (x) => {
+    const pivot = new THREE.Group(); pivot.position.set(x * scale, 0.64 * scale, 0);
+    const m = new THREE.Mesh(box, pants); m.scale.set(0.14 * scale, 0.5 * scale, 0.14 * scale); m.position.y = -0.25 * scale;
+    pivot.add(m); return pivot;
+  };
+  const legL = leg(-0.12), legR = leg(0.12);
+  g.add(body, head, legL, legR); g.userData.legs = [legL, legR];
+  g.traverse((o) => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
+  scene.add(g); return g;
+}
+{
+  const mcx = mx(1321), mcz = mz(290);
+  const shirts = ['#ef4444', '#3b82f6', '#f59e0b', '#22c55e', '#a855f7', '#0ea5e9', '#f8fafc', '#111827'];
+  shirts.forEach((color, i) => {
+    const g = makePerson(color, 1.7);
+    crowd.push({ g, kind: 'market', phase: i / shirts.length, speed: 0.11 + (i % 3) * 0.025, x: mcx - 12 + (i % 4) * 8, z0: mcz + 13, z1: mcz + 1 });
+  });
+  const kidColors = ['#f43f5e', '#38bdf8', '#facc15', '#4ade80', '#fb7185', '#818cf8'];
+  kidColors.forEach((color, i) => {
+    const g = makePerson(color, 1.35);
+    crowd.push({ g, kind: 'kid', phase: i * 1.05, cx: i < 4 ? 8 : -38, cz: i < 4 ? -56.8 : -64.5, rx: i < 4 ? 6.2 : 3.6, rz: i < 4 ? 1.8 : 1.1 });
+  });
+  addPlaceHit('colegio', -8, 4.2, -65, 70, 9, 23);
+  addPlaceHit('mercado', mcx, 3.6, mcz, 40, 8, 18);
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 12, 10), mat('#facc15', { roughness: 0.4 }));
+  ball.castShadow = true; scene.add(ball);
+  crowd.push({ g: ball, kind: 'ball', phase: 0, cx: 8, cz: -56.8 });
+}
+function stepCrowd(now) {
+  crowd.forEach((a) => {
+    const swing = Math.sin(now * 0.012 + a.phase * 6);
+    if (a.g.userData.legs) { a.g.userData.legs[0].rotation.x = swing; a.g.userData.legs[1].rotation.x = -swing; }
+    if (a.kind === 'ball') {
+      const t = now * 0.001;
+      a.g.position.set(a.cx + Math.sin(t * 1.3) * 5.5, 0.5 + Math.abs(Math.sin(t * 2.6)) * 2.2, a.cz + Math.cos(t * 0.9) * 1.4);
+      return;
+    }
+    if (a.kind === 'market') {
+      const t = (now * 0.001 * a.speed + a.phase) % 1;
+      const ping = t < 0.5 ? t * 2 : 2 - t * 2;
+      a.g.position.set(a.x, 0.4, a.z0 + (a.z1 - a.z0) * ping);
+      a.g.rotation.y = t < 0.5 ? 0 : Math.PI;
+    } else {
+      const ang = now * 0.0007 + a.phase;
+      const hop = Math.abs(Math.sin(now * 0.005 + a.phase)) * 0.7;
+      a.g.position.set(a.cx + Math.cos(ang) * a.rx, 0.4 + hop, a.cz + Math.sin(ang * 1.4) * a.rz);
+      a.g.rotation.y = -ang + Math.PI / 2;
+    }
+  });
 }
 
 // Alameda central: parques con palmeras, faroles y pérgolas
@@ -746,12 +816,6 @@ const PORT = [-194, -13.3];        // pórtico sobre ese camino, antes de entrar
   scene.add(g);
 }
 keepFrom(_iPort);
-// La vía sigue a través del pórtico hasta empalmar con el asfalto del proyecto.
-{
-  const along = 20, len = 76;
-  const cx = PORT[0] + Math.cos(ING_ROT) * along, cz = PORT[1] - Math.sin(ING_ROT) * along;
-  PANO_KEEP.add(addBox(asph, cx, 0.14, cz, len, 0.16, 10.2, ING_ROT, false));
-}
 // Solo en la vista 360°: vías reales (según la foto del dron) y Nueva Panamericana (aproximada)
 const _iNP = scene.children.length;
 addBox(roadMat, (ING[0][0] + ING[1][0]) / 2, 0.11, (ING[0][1] + ING[1][1]) / 2, Math.hypot(ING[1][0] - ING[0][0], ING[1][1] - ING[0][1]), 0.12, 9, ING_ROT, false);
@@ -890,8 +954,39 @@ if (!supabaseOn()) {
   if (hint) hint.textContent = 'Ingresa el correo y la contraseña de un administrador del cotizador.';
 }
 const STATUS_TXT = { disponible: 'Disponible', separado: 'Separado', vendido: 'Vendido' };
+const PLACE_INFO = {
+  colegio: {
+    title: 'Colegio',
+    legend: 'Pabellones y losa deportiva del proyecto. En el patio los niños juegan y recorren la cancha.',
+    x: 2, z: -67, pinY: 8,
+    look: new THREE.Vector3(8, 0.5, -58),
+    cam: new THREE.Vector3(10, 34, -44),
+  },
+  mercado: {
+    title: 'Mercado',
+    legend: 'Mercado con puestos y acceso desde Calle Las Hortensias. Las personas entran y salen por el frente.',
+    x: mx(1321) - 12, z: mz(290), pinY: 8,
+    look: new THREE.Vector3(mx(1321), 1, mz(290) + 4),
+    cam: new THREE.Vector3(mx(1321) + 6, 26, mz(290) + 28),
+  },
+};
 let editStatus = null;
+function showPlace(id, doFly = true) {
+  const p = PLACE_INFO[id];
+  if (!p) return;
+  state.sel = -1; paint();
+  $('card').classList.add('show', 'is-place');
+  $('kTtl').textContent = p.title;
+  $('kSub').textContent = `${CONFIG.proyecto} · California - Virú`;
+  const b = $('kBadge'); b.className = 'badge b-lugar'; b.textContent = 'Equipamiento';
+  $('kFine').textContent = p.legend;
+  $('admin-box').classList.remove('show');
+  if (isMobile) $('side').classList.remove('open');
+  pin.visible = true; pin.position.set(p.x, p.pinY, p.z); pin.userData.base = p.pinY;
+  if (doFly) { if (pm.on) lookAtPoint([p.x, 4, p.z]); else flyTo(p.cam.clone(), (p.look || new THREE.Vector3(p.x, 3, p.z)).clone()); }
+}
 function select(i, doFly = true) {
+  $('card').classList.remove('is-place');
   state.sel = i; paint();
   if (i < 0) { $('card').classList.remove('show'); pin.visible = false; return; }
   const l = lots[i];
@@ -968,16 +1063,33 @@ $('toggleSide').onclick = () => $('side').classList.toggle('open');
 
 /* ---------------- Interacción 3D ---------------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-function pick(ev) {
+function aim(ev) {
   const r = canvas.getBoundingClientRect();
   ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
   ray.setFromCamera(ndc, camera);
+}
+function pickPlace(ev) {
+  aim(ev);
+  const hit = ray.intersectObjects(placeHits, false)[0];
+  return hit ? hit.object.userData.place : null;
+}
+function pick(ev) {
+  aim(ev);
   const hit = ray.intersectObjects(state.houses ? [roofs, bodies, plates] : [plates], false)[0];
   return hit ? hit.instanceId : -1;
 }
 const tip = $('tip');
 canvas.addEventListener('pointermove', (ev) => {
   if (ev.pointerType !== 'mouse' || ev.buttons) return;
+  const place = pickPlace(ev);
+  if (place) {
+    if (state.hover !== -1) { state.hover = -1; paint(); }
+    canvas.style.cursor = 'pointer';
+    tip.textContent = PLACE_INFO[place].title + ' ';
+    const sp = document.createElement('span'); sp.textContent = 'Toca para ver'; tip.append(sp);
+    tip.style.display = 'block'; tip.style.left = ev.clientX + 14 + 'px'; tip.style.top = ev.clientY + 14 + 'px';
+    return;
+  }
   const i = pick(ev);
   if (i !== state.hover) { state.hover = i; paint(); canvas.style.cursor = i >= 0 ? 'pointer' : ''; }
   if (i >= 0) {
@@ -992,6 +1104,7 @@ let down = null;
 canvas.addEventListener('pointerdown', (ev) => { down = [ev.clientX, ev.clientY]; fly = null; });
 canvas.addEventListener('pointerup', (ev) => {
   if (!down || Math.hypot(ev.clientX - down[0], ev.clientY - down[1]) > 6) return;
+  const place = pickPlace(ev); if (place) { showPlace(place); return; }
   const i = pick(ev); if (i >= 0) select(i);
 });
 
@@ -1293,6 +1406,7 @@ renderer.setAnimationLoop(() => {
   const near = camera.position.distanceTo(controls.target) < 90;
   letterSprites.forEach((s) => { s.visible = !near; });
   if (!reduce) {
+    stepCrowd(now);
     cars.forEach((c) => { c.position.z += c.userData.dir * c.userData.v * dt; if (c.position.z > 790) c.position.z = -790; if (c.position.z < -790) c.position.z = 790; });
     if (pin.visible) { pin.position.y = pin.userData.base + Math.sin(now / 350) * 0.6; pin.rotation.y += dt * 1.2; }
   }
